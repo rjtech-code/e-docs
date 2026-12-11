@@ -13,7 +13,7 @@ function sessionId(): string {
 }
 
 export function trackAnalytics(type: 'page_view' | 'download_click' | 'download_served', page: string, asset?: string, version?: string) {
-  if (page.startsWith('/admin')) return
+  if (page.startsWith('/admin') || localStorage.getItem('edocs_analytics_consent') !== 'granted') return
   void fetch(`${API_BASE}/api/analytics/track`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
