@@ -13,6 +13,7 @@ import PdfSmartSearch from './pages/PdfSmartSearch'
 import History from './pages/History'
 import SettingsPage from './pages/Settings'
 import AdminPanel from './pages/AdminPanel'
+import Privacy from './pages/Privacy'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { trackAnalytics } from './lib/analytics'
 
@@ -78,6 +79,7 @@ const SEO_PAGES: Record<string, { title: string; description: string; keywords: 
   '/compare-pdf': { title: 'Compare Two PDF Documents | E-Docs', description: 'Compare two PDF versions and review text differences with E-Docs.', keywords: 'compare PDF, PDF comparison, compare document versions' },
   '/redact-pdf': { title: 'Redact Sensitive Information in PDF | E-Docs', description: 'Permanently cover sensitive text in PDF documents using the E-Docs redaction tool.', keywords: 'redact PDF, remove sensitive information PDF' },
   '/crop-pdf': { title: 'Crop PDF Pages Online | E-Docs', description: 'Crop PDF page margins and adjust the visible page area with E-Docs.', keywords: 'crop PDF, trim PDF pages' },
+  '/privacy': { title: 'E-Docs Privacy Policy | Adligare Tech', description: 'Learn how E-Docs handles documents, account information and anonymous website analytics. Page-view session data is hashed and retained for up to 90 days.', keywords: 'E-Docs privacy policy, Adligare Tech privacy, PDF tools data privacy, anonymous analytics' },
   '/home': { title: 'E-Docs Workspace | Browse Free PDF Tools Without Signing In', description: 'Explore E-Docs tools and start working with PDF files. Browse converters, editors, OCR, signing and document translation. Sign in only when you want account features.', keywords: 'E-Docs workspace, free PDF tools, online document tools, no signup PDF tools' },
   '/login': { title: 'Sign In to E-Docs | Adligare Tech', description: 'Sign in to your E-Docs account to access saved files, usage history and personal settings.', keywords: 'E-Docs login, sign in E-Docs, Adligare Tech account' },
   '/signup': { title: 'Create a Free E-Docs Account | Adligare Tech', description: 'Create an E-Docs account to save documents, review your file history and manage your personal workspace.', keywords: 'E-Docs signup, create E-Docs account, free PDF account' },
@@ -142,6 +144,7 @@ export default function App() {
             <Route path="/pdf-smart-search" element={<PdfSmartSearch />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/privacy" element={<Privacy />} />
             <Route path="/home" element={<AppHome />} />
             <Route path="/dashboard" element={<Navigate to="/home" replace />} />
             <Route
