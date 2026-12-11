@@ -54,7 +54,6 @@ app.use(express.json({ limit: '2mb' }))
 let dbReady = false
 app.get('/api/health', (_req, res) => res.json({ ok: true, dbReady }))
 // These tools don't need MongoDB, so they remain available before the DB-ready gate.
-app.use('/api/analytics', analyticsRoutes(analyticsEvents))
 app.use('/api/translate', translateRoutes())
 app.use('/api/convert', webpageToPdfRoutes())
 app.use('/api/convert', convertRoutes())
@@ -63,6 +62,7 @@ app.use('/api', (_req, res, next) => {
   next()
 })
 
+app.use('/api/analytics', analyticsRoutes(analyticsEvents))
 app.use('/api/auth', authRoutes(users))
 app.use('/api/history', historyRoutes(users, history))
 app.use('/api/admin', adminRoutes(users, history))
