@@ -85,8 +85,8 @@ function RouteSeo() {
   useEffect(() => {
     const page = SEO_PAGES[pathname];
     const isPrivate = PRIVATE_PATHS.has(pathname) || !page;
-    const title = isPrivate ? 'Private Account | E-Docs' : page.title;
-    const description = isPrivate ? 'Sign in to access your private E-Docs account and saved documents.' : page.description;
+    const title = isPrivate ? 'Private Account | E-Docs' : page!.title;
+    const description = isPrivate ? 'Sign in to access your private E-Docs account and saved documents.' : page!.description;
     document.title = title;
     const setMeta = (selector: string, attr: string, key: string, value: string) => {
       let node = document.head.querySelector<HTMLMetaElement>(selector);
@@ -94,15 +94,18 @@ function RouteSeo() {
       node.setAttribute('content', value);
     };
     setMeta('meta[name="description"]', 'name', 'description', description);
-    setMeta('meta[name="keywords"]', 'name', 'keywords', isPrivate ? 'E-Docs account' : page.keywords);
+    setMeta('meta[name="keywords"]', 'name', 'keywords', isPrivate ? 'E-Docs account' : page!.keywords);
     setMeta('meta[name="robots"]', 'name', 'robots', isPrivate ? 'noindex,nofollow' : 'index,follow,max-image-preview:large');
     setMeta('meta[property="og:title"]', 'property', 'og:title', title);
     setMeta('meta[property="og:description"]', 'property', 'og:description', description);
     setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title);
     setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
-    canonical.href = window.location.origin + pathname;
+    if (isPrivate) { canonical?.remove(); }
+    else {
+      if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
+      canonical.href = window.location.origin + pathname;
+    }
   }, [pathname]);
   return null;
 }
