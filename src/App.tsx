@@ -14,6 +14,7 @@ import History from './pages/History'
 import SettingsPage from './pages/Settings'
 import AdminPanel from './pages/AdminPanel'
 import Privacy from './pages/Privacy'
+import AnalyticsConsent from './components/AnalyticsConsent'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { trackAnalytics } from './lib/analytics'
 
@@ -137,6 +138,7 @@ export default function App() {
   return (
     <AppShell>
         <RouteSeo />
+        <AnalyticsConsent />
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<Home />} />
