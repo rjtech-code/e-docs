@@ -1,4 +1,5 @@
-import { Suspense, lazy } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import AppShell from './components/AppShell'
 import { Spinner } from './components/ToolShell'
@@ -43,6 +44,69 @@ const RedactPdf = lazy(() => import('./pages/tools/RedactPdf'))
 const CropPdf = lazy(() => import('./pages/tools/CropPdf'))
 const Translate = lazy(() => import('./pages/tools/Translate'))
 
+
+const SEO_PAGES: Record<string, { title: string; description: string; keywords: string }> = {
+  '/': { title: 'Free PDF Tools & Document Translation | E-Docs by Adligare Tech', description: 'Use 28 free PDF tools to merge, split, compress, convert, sign and protect documents. Translate PDF, Word and text into Hindi and 10 Indian languages.', keywords: 'free PDF tools, online PDF editor, PDF converter, Hindi PDF translation, merge PDF, compress PDF, E-Docs' },
+  '/all-tools': { title: 'All 28 Free PDF Tools | E-Docs', description: 'Explore all 28 free E-Docs tools for merging, splitting, compressing, converting, editing, signing, scanning, OCR and translating PDF documents.', keywords: 'all PDF tools, free PDF utilities, online PDF tools, E-Docs tools' },
+  '/pdf-smart-search': { title: 'Search Inside PDF Files | E-Docs PDF Smart Search', description: 'Find words and information inside PDF documents with E-Docs PDF Smart Search.', keywords: 'search PDF, find text in PDF, PDF smart search' },
+  '/translate': { title: 'Translate PDF and Documents into Hindi | E-Docs', description: 'Translate PDF, DOCX and text documents between English, Hindi and 10 Indian languages. Download translated content as TXT, Word or PDF.', keywords: 'translate PDF to Hindi, document translation, Hindi translator, Indian language translation' },
+  '/merge-pdf': { title: 'Merge PDF Files Online for Free | E-Docs', description: 'Combine multiple PDF files into one document online with the free E-Docs PDF merger.', keywords: 'merge PDF, combine PDF files, PDF merger free' },
+  '/split-pdf': { title: 'Split PDF Pages Online for Free | E-Docs', description: 'Extract selected pages or split a PDF into smaller documents using E-Docs.', keywords: 'split PDF, extract PDF pages, separate PDF pages' },
+  '/compress-pdf': { title: 'Compress PDF Online for Free | E-Docs', description: 'Reduce PDF file size with E-Docs and choose a compression level for easier sharing and uploading.', keywords: 'compress PDF, reduce PDF size, PDF compressor' },
+  '/pdf-to-word': { title: 'Convert PDF to Word Online | E-Docs', description: 'Convert PDF documents into editable Word files with E-Docs.', keywords: 'PDF to Word, convert PDF DOCX, PDF converter' },
+  '/pdf-to-powerpoint': { title: 'Convert PDF to PowerPoint | E-Docs', description: 'Turn PDF pages into a PowerPoint presentation using E-Docs.', keywords: 'PDF to PowerPoint, PDF to PPTX converter' },
+  '/pdf-to-excel': { title: 'Convert PDF to Excel | E-Docs', description: 'Extract PDF tables and convert them into Excel spreadsheets with E-Docs.', keywords: 'PDF to Excel, convert PDF XLSX, PDF table converter' },
+  '/word-to-pdf': { title: 'Convert Word to PDF Online | E-Docs', description: 'Convert DOCX Word documents into PDF files with the free E-Docs converter.', keywords: 'Word to PDF, DOCX to PDF, document converter' },
+  '/powerpoint-to-pdf': { title: 'Convert PowerPoint to PDF | E-Docs', description: 'Convert PowerPoint presentations into PDF documents using E-Docs.', keywords: 'PowerPoint to PDF, PPTX to PDF' },
+  '/excel-to-pdf': { title: 'Convert Excel to PDF | E-Docs', description: 'Convert Excel spreadsheets into shareable PDF documents with E-Docs.', keywords: 'Excel to PDF, XLSX to PDF, spreadsheet converter' },
+  '/edit-pdf': { title: 'Edit PDF Online | E-Docs', description: 'Make changes to PDF documents with the free E-Docs online PDF editor.', keywords: 'edit PDF, online PDF editor, modify PDF' },
+  '/pdf-to-jpg': { title: 'Convert PDF to JPG Images | E-Docs', description: 'Export PDF pages as JPG images with E-Docs.', keywords: 'PDF to JPG, convert PDF to image' },
+  '/jpg-to-pdf': { title: 'Convert JPG Images to PDF | E-Docs', description: 'Combine JPG images into a PDF document using E-Docs.', keywords: 'JPG to PDF, image to PDF converter' },
+  '/sign-pdf': { title: 'Sign PDF Online for Free | E-Docs', description: 'Add your drawn or typed signature to PDF documents with the E-Docs PDF signing tool.', keywords: 'sign PDF, electronic PDF signature, add signature to PDF' },
+  '/watermark-pdf': { title: 'Add Watermark to PDF | E-Docs', description: 'Place text or image watermarks across PDF pages with E-Docs.', keywords: 'watermark PDF, add PDF watermark' },
+  '/rotate-pdf': { title: 'Rotate PDF Pages Online | E-Docs', description: 'Rotate PDF pages to the correct orientation with the free E-Docs tool.', keywords: 'rotate PDF, change PDF page orientation' },
+  '/html-to-pdf': { title: 'Convert HTML to PDF | E-Docs', description: 'Create a PDF document from an HTML webpage or markup with E-Docs.', keywords: 'HTML to PDF, webpage to PDF converter' },
+  '/unlock-pdf': { title: 'Unlock PDF with Your Password | E-Docs', description: 'Remove PDF restrictions from a document when you know its password.', keywords: 'unlock PDF, remove PDF password' },
+  '/protect-pdf': { title: 'Protect PDF with a Password | E-Docs', description: 'Add password protection to PDF documents with E-Docs.', keywords: 'protect PDF, password protect PDF, encrypt PDF' },
+  '/organize-pdf': { title: 'Organize and Reorder PDF Pages | E-Docs', description: 'Reorder, arrange and organize pages in your PDF documents with E-Docs.', keywords: 'organize PDF, reorder PDF pages, arrange PDF' },
+  '/pdf-to-pdfa': { title: 'Convert PDF to PDF/A | E-Docs', description: 'Convert PDF files to the PDF/A archival format with E-Docs.', keywords: 'PDF to PDF/A, archival PDF converter' },
+  '/repair-pdf': { title: 'Repair PDF Files Online | E-Docs', description: 'Try to repair damaged or unreadable PDF files using E-Docs.', keywords: 'repair PDF, fix corrupted PDF' },
+  '/page-numbers': { title: 'Add Page Numbers to PDF | E-Docs', description: 'Insert page numbers into PDF documents and customize their position and style.', keywords: 'add page numbers PDF, number PDF pages' },
+  '/scan-to-pdf': { title: 'Scan Documents to PDF | E-Docs', description: 'Scan paper documents and images into PDF files with E-Docs.', keywords: 'scan to PDF, document scanner PDF' },
+  '/ocr-pdf': { title: 'OCR PDF: Make Scanned PDFs Searchable | E-Docs', description: 'Run OCR on scanned PDF documents to make their text searchable and selectable.', keywords: 'OCR PDF, searchable PDF, extract text from scanned PDF' },
+  '/compare-pdf': { title: 'Compare Two PDF Documents | E-Docs', description: 'Compare two PDF versions and review text differences with E-Docs.', keywords: 'compare PDF, PDF comparison, compare document versions' },
+  '/redact-pdf': { title: 'Redact Sensitive Information in PDF | E-Docs', description: 'Permanently cover sensitive text in PDF documents using the E-Docs redaction tool.', keywords: 'redact PDF, remove sensitive information PDF' },
+  '/crop-pdf': { title: 'Crop PDF Pages Online | E-Docs', description: 'Crop PDF page margins and adjust the visible page area with E-Docs.', keywords: 'crop PDF, trim PDF pages' },
+};
+const PRIVATE_PATHS = new Set(['/login', '/signup', '/home', '/dashboard', '/history', '/settings', '/admin']);
+
+function RouteSeo() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const page = SEO_PAGES[pathname];
+    const isPrivate = PRIVATE_PATHS.has(pathname) || !page;
+    const title = isPrivate ? 'Private Account | E-Docs' : page.title;
+    const description = isPrivate ? 'Sign in to access your private E-Docs account and saved documents.' : page.description;
+    document.title = title;
+    const setMeta = (selector: string, attr: string, key: string, value: string) => {
+      let node = document.head.querySelector<HTMLMetaElement>(selector);
+      if (!node) { node = document.createElement('meta'); node.setAttribute(attr, key); document.head.appendChild(node); }
+      node.setAttribute('content', value);
+    };
+    setMeta('meta[name="description"]', 'name', 'description', description);
+    setMeta('meta[name="keywords"]', 'name', 'keywords', isPrivate ? 'E-Docs account' : page.keywords);
+    setMeta('meta[name="robots"]', 'name', 'robots', isPrivate ? 'noindex,nofollow' : 'index,follow,max-image-preview:large');
+    setMeta('meta[property="og:title"]', 'property', 'og:title', title);
+    setMeta('meta[property="og:description"]', 'property', 'og:description', description);
+    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title);
+    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);
+    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
+    canonical.href = window.location.origin + pathname;
+  }, [pathname]);
+  return null;
+}
+
 function Loading() {
   return (
     <div className="flex items-center justify-center py-32">
@@ -54,6 +118,7 @@ function Loading() {
 export default function App() {
   return (
     <AppShell>
+        <RouteSeo />
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<Home />} />
