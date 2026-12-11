@@ -3,6 +3,7 @@ import { trackAnalytics } from '../lib/analytics'
 
 export default function AnalyticsConsent() {
   const [choice, setChoice] = useState(() => { try { return localStorage.getItem('edocs_analytics_consent') || 'unset' } catch { return 'rejected' } })
+  if (window.location.pathname.startsWith('/admin')) return null
   if (choice !== 'unset') return <button onClick={() => setChoice('unset')} className="fixed bottom-3 right-3 z-[100] rounded-full border border-sky-200 bg-white px-3 py-2 text-xs font-semibold text-sky-700 shadow-lg">Analytics settings</button>
   const choose = (value: 'granted' | 'rejected') => {
     try { localStorage.setItem('edocs_analytics_consent', value) } catch { /* analytics stays disabled if storage is unavailable */ }
