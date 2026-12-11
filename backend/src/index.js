@@ -3,10 +3,11 @@ import express from 'express'
 import path from 'node:path'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { users, history, connectDB } from './db.js'
+import { users, history, analyticsEvents, connectDB } from './db.js'
 import authRoutes from './routes/auth.js'
 import historyRoutes from './routes/history.js'
 import adminRoutes from './routes/admin.js'
+import analyticsRoutes from './routes/analytics.js'
 import translateRoutes from './routes/translate.js'
 import convertRoutes from './routes/convert.js'
 import webpageToPdfRoutes from './routes/webpageToPdf.js'
@@ -53,6 +54,7 @@ app.use(express.json({ limit: '2mb' }))
 let dbReady = false
 app.get('/api/health', (_req, res) => res.json({ ok: true, dbReady }))
 // These tools don't need MongoDB, so they remain available before the DB-ready gate.
+app.use('/api/analytics', analyticsRoutes(analyticsEvents))
 app.use('/api/translate', translateRoutes())
 app.use('/api/convert', webpageToPdfRoutes())
 app.use('/api/convert', convertRoutes())
