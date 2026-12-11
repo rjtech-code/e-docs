@@ -89,6 +89,7 @@ function RouteSeo() {
   useEffect(() => {
     const page = SEO_PAGES[pathname];
     const isPrivate = PRIVATE_PATHS.has(pathname) || !page;
+    const noIndex = isPrivate || NOINDEX_PATHS.has(pathname);
     const title = isPrivate ? 'Private Account | E-Docs' : page!.title;
     const description = isPrivate ? 'Sign in to access your private E-Docs account and saved documents.' : page!.description;
     document.title = title;
