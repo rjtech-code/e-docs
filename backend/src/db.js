@@ -42,12 +42,24 @@ export async function connectDB({ retries = Infinity, delayMs = 5000 } = {}) {
 
   console.log(`Connected to MongoDB at ${uri}`)
 
-  // Seed a default admin account on first run so there's always a way into the admin panel.
-  const adminEmail = 'admin@sikshapaper.local'
-  const existingAdmin = await users.findOne({ email: adminEmail })
-  if (!existingAdmin) {
-    const passwordHash = bcrypt.hashSync('admin123', 10)
-    await users.insertOne({ name: 'Admin', email: adminEmail, passwordHash, role: 'admin', createdAt: new Date() })
-    console.log(`Seeded default admin account -> email: ${adminEmail}  password: admin123 (please change this)`)
+  // Never ship a public default admin credential. Bootstrap the super-admin only
+  // from deployment secrets; revoke the old repository sample account if it exists.
+  await users.updateOne(
+    { email: 'admin@sikshapaper.local', role: 'admin' },
+    { $set: { role: 'user' } },
+  )
+  const adminEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase()
+  const adminPassword = process.env.ADMIN_PASSWORD || ''
+  if (adminEmail && adminPassword.length >= 16) {
+    const passwordHash = bcrypt.hashSync(adminPassword, 12)
+    await users.updateOne(
+      { email: adminEmail },
+      { $set: { name: 'Adligare Super Admin', email: adminEmail, passwordHash, role: 'admin', updatedAt: new Date() },
+        $setOnInsert: { createdAt: new Date() } },
+      { upsert: true },
+    )
+    console.log('Configured E-Docs super-admin account from deployment environment.')
+  } else {
+    console.warn('E-Docs super-admin bootstrap is not configured. Set ADMIN_EMAIL and ADMIN_PASSWORD (16+ characters).')
   }
 }
