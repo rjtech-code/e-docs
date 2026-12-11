@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { ShieldCheck, Users, FileStack, HardDrive, Trash2, Download, ShieldOff, Shield, UserPlus, CalendarCheck, LayoutDashboard, FolderOpen, Info, Search } from 'lucide-react'
+import { ShieldCheck, Users, FileStack, HardDrive, Trash2, Download, Eye, ShieldOff, Shield, UserPlus, CalendarCheck, LayoutDashboard, FolderOpen, Info, Search } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { api, type AdminHistoryItem, type AuthUser, type WebsiteAnalytics } from '../lib/api'
 import { downloadBlob, formatBytes } from '../lib/pdfCore'
