@@ -267,6 +267,11 @@ export default function AdminPanel() {
                 {(websiteAnalytics?.pageBreakdown ?? []).length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">No page visits recorded yet.</p>}
               </section>
               <section className="glass rounded-3xl p-5">
+                <h2 className="font-display text-lg font-bold">Daily website traffic</h2>
+                <p className="mb-4 text-xs text-muted-foreground">Consented sessions and page views · last {range} days</p>
+                <div className="overflow-x-auto"><table className="w-full min-w-[480px] text-sm"><thead><tr className="text-left text-muted-foreground"><th className="py-2">Date</th><th className="py-2 text-right">Views</th><th className="py-2 text-right">Unique sessions</th></tr></thead><tbody>{(websiteAnalytics?.daily ?? []).map(row => <tr key={row.date} className="border-t border-border"><td className="py-2">{row.date}</td><td className="py-2 text-right tabular-nums">{row.views.toLocaleString()}</td><td className="py-2 text-right tabular-nums">{row.uniqueSessions.toLocaleString()}</td></tr>)}</tbody></table></div>
+              </section>
+              <section className="glass rounded-3xl p-5">
                 <h2 className="font-display text-lg font-bold">Download actions</h2>
                 <p className="mb-4 text-xs text-muted-foreground">Click and server-served counts are kept separate.</p>
                 {(websiteAnalytics?.downloads ?? []).length ? <div className="overflow-x-auto"><table className="w-full min-w-[520px] text-sm"><thead><tr className="text-left text-muted-foreground"><th className="py-2">Asset</th><th className="py-2">Version</th><th className="py-2">Action</th><th className="py-2 text-right">Count</th></tr></thead><tbody>{websiteAnalytics!.downloads.map((row, i) => <tr key={i} className="border-t border-border"><td className="py-2">{row.asset}</td><td className="py-2">{row.version || '—'}</td><td className="py-2">{row.type === 'download_click' ? 'Button clicks' : 'Server served'}</td><td className="py-2 text-right tabular-nums">{row.count.toLocaleString()}</td></tr>)}</tbody></table></div> : <p className="py-6 text-center text-sm text-muted-foreground">No downloadable app release is configured for E-Docs.</p>}
