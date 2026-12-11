@@ -5,4 +5,4 @@ Disallow: /history
 Disallow: /settings
 Disallow: /admin
 
-Sitemap: https://e-docs.adligare.tech/sitemap.xml
+Sitemap: https://e-docs-adligare.onrender.com/sitemap.xml
