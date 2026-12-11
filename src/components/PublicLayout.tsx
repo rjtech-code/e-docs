@@ -48,6 +48,7 @@ export function PublicNavbar() {
               <Link to="/settings" className="rounded-xl px-4 py-2.5 text-sm font-semibold text-foreground/80 hover:bg-surface">{user.name.split(' ')[0]}</Link>
             ) : (
               <Link to="/login" className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-foreground/80 hover:bg-surface"><LogIn size={16} /> Login</Link>
+              <Link to="/signup" className="rounded-xl px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary-soft">Sign up</Link>
             )}
             <Link to="/home" className="btn-primary flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm">
               {user ? 'Open App' : 'Get Started'} <ArrowRight size={16} />
@@ -80,6 +81,7 @@ export function PublicNavbar() {
             ) : (
               <>
                 <Link to="/login" onClick={() => setOpen(false)} className="btn-ghost flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold"><LogIn size={17} /> Login</Link>
+                <Link to="/signup" onClick={() => setOpen(false)} className="btn-ghost flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold"><UserPlus size={17} /> Sign up</Link>
                 <Link to="/home" onClick={() => setOpen(false)} className="btn-primary flex items-center justify-center gap-2 rounded-xl py-3 text-sm">Get Started <ArrowRight size={17} /></Link>
               </>
             )}
