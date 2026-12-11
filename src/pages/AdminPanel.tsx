@@ -38,12 +38,11 @@ export default function AdminPanel() {
 
   const loadAll = () => {
     setLoading(true)
-    Promise.all([api.adminStats(), api.adminUsers(), api.adminHistory(), api.adminAnalytics(range)])
-      .then(([s, u, f, a]) => {
+    Promise.all([api.adminStats(), api.adminUsers(), api.adminHistory()])
+      .then(([s, u, f]) => {
         setStats(s)
         setUsers(u.users)
         setFiles(f.items)
-        setWebsiteAnalytics(a)
       })
       .finally(() => setLoading(false))
   }
