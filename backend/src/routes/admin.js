@@ -3,7 +3,7 @@ import { ObjectId } from 'mongodb'
 import { requireAuth, requireAdmin, publicUser } from '../auth.js'
 import { bucket } from '../db.js'
 
-export default function adminRoutes(users, history) {
+export default function adminRoutes(users, history, analyticsEvents) {
   const router = Router()
   const auth = requireAuth(users)
 
@@ -14,25 +14,25 @@ export default function adminRoutes(users, history) {
     const days = [7, 30, 90].includes(rawDays) ? rawDays : 30
     const since = new Date(Date.now() - days * 86400000)
     const [pageBreakdown, dailyRows, downloadRows, totals] = await Promise.all([
-      history.db.collection('analyticsEvents').aggregate([
+      analyticsEvents.aggregate([
         { $match: { createdAt: { $gte: since }, type: 'page_view' } },
         { $group: { _id: '$page', views: { $sum: 1 }, visitors: { $addToSet: '$visitorHash' } } },
         { $project: { _id: 0, page: '$_id', views: 1, uniqueSessions: { $size: '$visitors' } } },
         { $sort: { views: -1 } },
       ]).toArray(),
-      history.db.collection('analyticsEvents').aggregate([
+      analyticsEvents.aggregate([
         { $match: { createdAt: { $gte: since }, type: 'page_view' } },
         { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } }, views: { $sum: 1 }, visitors: { $addToSet: '$visitorHash' } } },
         { $project: { _id: 0, date: '$_id', views: 1, uniqueSessions: { $size: '$visitors' } } },
         { $sort: { date: 1 } },
       ]).toArray(),
-      history.db.collection('analyticsEvents').aggregate([
+      analyticsEvents.aggregate([
         { $match: { createdAt: { $gte: since }, type: { $in: ['download_click', 'download_served'] } } },
         { $group: { _id: { asset: '$asset', version: '$version', type: '$type' }, count: { $sum: 1 } } },
         { $project: { _id: 0, asset: '$_id.asset', version: '$_id.version', type: '$_id.type', count: 1 } },
         { $sort: { count: -1 } },
       ]).toArray(),
-      history.db.collection('analyticsEvents').aggregate([
+      analyticsEvents.aggregate([
         { $match: { createdAt: { $gte: since }, type: 'page_view' } },
         { $group: { _id: null, views: { $sum: 1 }, visitors: { $addToSet: '$visitorHash' } } },
         { $project: { _id: 0, views: 1, uniqueSessions: { $size: '$visitors' } } },
