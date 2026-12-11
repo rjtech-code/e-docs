@@ -1,9 +1,8 @@
 User-agent: *
 Allow: /
-Disallow: /login
-Disallow: /signup
-Disallow: /home
 Disallow: /dashboard
 Disallow: /history
 Disallow: /settings
 Disallow: /admin
+
+Sitemap: https://e-docs.adligare.tech/sitemap.xml
