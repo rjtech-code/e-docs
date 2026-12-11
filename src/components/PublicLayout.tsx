@@ -132,6 +132,7 @@ export function PublicFooter() {
           <ul className="mt-3 space-y-2">
             <li><a href="#about" className="text-sm text-muted-foreground hover:text-primary">About</a></li>
             <li><a href="#security" className="text-sm text-muted-foreground hover:text-primary">Privacy & Security</a></li>
+            <li><Link to="/privacy" className="text-sm text-muted-foreground hover:text-primary">Privacy Policy</Link></li>
             <li><a href="#how-it-works" className="text-sm text-muted-foreground hover:text-primary">How It Works</a></li>
             <li><Link to="/translate" className="text-sm text-muted-foreground hover:text-primary">Translate</Link></li>
             {user ? (
