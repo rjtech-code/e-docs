@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Menu, ArrowRight, LogIn, LayoutGrid, Home, Sparkles, ListChecks, Info, LayoutDashboard, FileSearch } from 'lucide-react'
+import { Menu, ArrowRight, LogIn, UserPlus, LayoutGrid, Home, Sparkles, ListChecks, Info, LayoutDashboard, FileSearch } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { tools, categoryLabels, type ToolCategory } from '../data/tools'
 import { LogoMark, Wordmark, AdligareCredit } from './Logo'
@@ -47,8 +47,10 @@ export function PublicNavbar() {
             {user ? (
               <Link to="/settings" className="rounded-xl px-4 py-2.5 text-sm font-semibold text-foreground/80 hover:bg-surface">{user.name.split(' ')[0]}</Link>
             ) : (
-              <Link to="/login" className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-foreground/80 hover:bg-surface"><LogIn size={16} /> Login</Link>
-              <Link to="/signup" className="rounded-xl px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary-soft">Sign up</Link>
+              <>
+                <Link to="/login" className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-foreground/80 hover:bg-surface"><LogIn size={16} /> Login</Link>
+                <Link to="/signup" className="rounded-xl px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary-soft">Sign up</Link>
+              </>
             )}
             <Link to="/home" className="btn-primary flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm">
               {user ? 'Open App' : 'Get Started'} <ArrowRight size={16} />
