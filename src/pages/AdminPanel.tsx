@@ -49,6 +49,9 @@ export default function AdminPanel() {
   }
 
   useEffect(loadAll, [])
+  useEffect(() => {
+    api.adminAnalytics(range).then(setWebsiteAnalytics).catch(() => setWebsiteAnalytics(null))
+  }, [range])
 
   const toggleRole = async (u: AuthUser) => {
     setBusyId(u.id)
