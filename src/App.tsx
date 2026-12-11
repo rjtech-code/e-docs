@@ -105,6 +105,12 @@ function RouteSeo() {
     setMeta('meta[property="og:description"]', 'property', 'og:description', description);
     setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', title);
     setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', description);
+    setMeta('meta[name="author"]', 'name', 'author', 'Adligare Tech · Developed by RJTechForce');
+    setMeta('meta[property="og:site_name"]', 'property', 'og:site_name', 'E-Docs by Adligare Tech');
+    setMeta('meta[property="og:type"]', 'property', 'og:type', 'website');
+    setMeta('meta[property="og:url"]', 'property', 'og:url', window.location.origin + pathname);
+    setMeta('meta[property="og:image"]', 'property', 'og:image', window.location.origin + '/adligare-logo.png');
+    setMeta('meta[name="twitter:card"]', 'name', 'twitter:card', 'summary_large_image');
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (noIndex) { canonical?.remove(); }
     else {
