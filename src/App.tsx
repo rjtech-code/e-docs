@@ -14,6 +14,7 @@ import History from './pages/History'
 import SettingsPage from './pages/Settings'
 import AdminPanel from './pages/AdminPanel'
 import { ProtectedRoute } from './components/ProtectedRoute'
+import { trackAnalytics } from './lib/analytics'
 
 const MergePdf = lazy(() => import('./pages/tools/MergePdf'))
 const SplitPdf = lazy(() => import('./pages/tools/SplitPdf'))
@@ -87,6 +88,7 @@ const NOINDEX_PATHS = new Set(['/login', '/signup']);
 function RouteSeo() {
   const { pathname } = useLocation();
   useEffect(() => {
+    trackAnalytics('page_view', pathname);
     const page = SEO_PAGES[pathname];
     const isPrivate = PRIVATE_PATHS.has(pathname) || !page;
     const noIndex = isPrivate || NOINDEX_PATHS.has(pathname);
