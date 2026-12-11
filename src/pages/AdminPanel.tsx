@@ -257,7 +257,7 @@ export default function AdminPanel() {
             <div className="space-y-5">
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
                 <StatCard icon={Eye} label="Page views" value={(websiteAnalytics?.totalPageViews ?? 0).toLocaleString()} note={`Last ${range} days`} />
-                <StatCard icon={Users} label="Unique sessions" value={(websiteAnalytics?.uniqueSessions ?? 0).toLocaleString()} note="Anonymous tab sessions" />
+                <StatCard icon={Users} label="Consented tab sessions" value={(websiteAnalytics?.uniqueSessions ?? 0).toLocaleString()} note="Consented tab sessions" />
                 <StatCard icon={Download} label="Download actions served" value={(websiteAnalytics?.downloads ?? []).filter(x => x.type === 'download_served').reduce((n, x) => n + x.count, 0).toLocaleString()} note="No APK/extension release is hosted by E-Docs" />
               </div>
               <section className="glass rounded-3xl p-5">
