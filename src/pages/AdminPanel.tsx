@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { ShieldCheck, Users, FileStack, HardDrive, Trash2, Download, ShieldOff, Shield, UserPlus, CalendarCheck, LayoutDashboard, FolderOpen, Info, Search } from 'lucide-react'
+import { ShieldCheck, Users, FileStack, HardDrive, Trash2, Download, Eye, ShieldOff, Shield, UserPlus, CalendarCheck, LayoutDashboard, FolderOpen, Info, Search } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { api, type AdminHistoryItem, type AuthUser } from '../lib/api'
+import { api, type AdminHistoryItem, type AuthUser, type WebsiteAnalytics } from '../lib/api'
 import { downloadBlob, formatBytes } from '../lib/pdfCore'
 import { getToolById } from '../data/tools'
 import { timeAgo, dayKey, perDay } from '../lib/ui'
 import BarChart from '../components/BarChart'
 
-type Tab = 'overview' | 'users' | 'files'
+type Tab = 'overview' | 'users' | 'files' | 'analytics'
 type Range = 7 | 30
 
 const HISTORY_LIMIT = 500 // the /admin/history endpoint returns at most this many (newest first)
@@ -31,6 +31,7 @@ export default function AdminPanel() {
   const [stats, setStats] = useState<{ userCount: number; fileCount: number; totalBytes: number; byTool: { toolId: string; toolName: string; count: number }[] } | null>(null)
   const [users, setUsers] = useState<(AuthUser & { fileCount: number })[]>([])
   const [files, setFiles] = useState<AdminHistoryItem[]>([])
+  const [websiteAnalytics, setWebsiteAnalytics] = useState<WebsiteAnalytics | null>(null)
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [userQuery, setUserQuery] = useState('')
@@ -47,6 +48,9 @@ export default function AdminPanel() {
   }
 
   useEffect(loadAll, [])
+  useEffect(() => {
+    api.adminAnalytics(range).then(setWebsiteAnalytics).catch(() => setWebsiteAnalytics(null))
+  }, [range])
 
   const toggleRole = async (u: AuthUser) => {
     setBusyId(u.id)
@@ -119,6 +123,7 @@ export default function AdminPanel() {
     ['overview', 'Overview', LayoutDashboard],
     ['users', `Users${users.length ? ` (${users.length})` : ''}`, Users],
     ['files', `All Files${files.length ? ` (${files.length}${truncated ? '+' : ''})` : ''}`, FolderOpen],
+    ['analytics', 'Website Analytics', LayoutDashboard],
   ]
 
   return (
@@ -244,6 +249,32 @@ export default function AdminPanel() {
                 <Info size={17} className="mt-0.5 shrink-0 text-primary" />
                 <span>These numbers come from signed-in users' saved files and accounts. Guests use the tools without an account and nothing is recorded for them, so guest activity isn't shown.</span>
               </p>
+            </div>
+          )}
+
+          {tab === 'analytics' && (
+            <div className="space-y-5">
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+                <StatCard icon={Eye} label="Page views" value={(websiteAnalytics?.totalPageViews ?? 0).toLocaleString()} note={`Last ${range} days`} />
+                <StatCard icon={Users} label="Consented tab sessions" value={(websiteAnalytics?.uniqueSessions ?? 0).toLocaleString()} note="Consented tab sessions" />
+                <StatCard icon={Download} label="Download actions served" value={(websiteAnalytics?.downloads ?? []).filter(x => x.type === 'download_served').reduce((n, x) => n + x.count, 0).toLocaleString()} note="No APK/extension release is hosted by E-Docs" />
+              </div>
+              <section className="glass rounded-3xl p-5">
+                <h2 className="font-display text-lg font-bold">Page-wise visitors</h2>
+                <p className="mb-4 text-xs text-muted-foreground">Views and anonymous unique sessions · last {range} days</p>
+                <div className="overflow-x-auto"><table className="w-full min-w-[520px] text-sm"><thead><tr className="text-left text-muted-foreground"><th className="py-2">Page path</th><th className="py-2 text-right">Views</th><th className="py-2 text-right">Unique sessions</th></tr></thead><tbody>{(websiteAnalytics?.pageBreakdown ?? []).map(row => <tr key={row.page} className="border-t border-border"><td className="py-2 font-medium">{row.page}</td><td className="py-2 text-right tabular-nums">{row.views.toLocaleString()}</td><td className="py-2 text-right tabular-nums">{row.uniqueSessions.toLocaleString()}</td></tr>)}</tbody></table></div>
+                {(websiteAnalytics?.pageBreakdown ?? []).length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">No page visits recorded yet.</p>}
+              </section>
+              <section className="glass rounded-3xl p-5">
+                <h2 className="font-display text-lg font-bold">Daily website traffic</h2>
+                <p className="mb-4 text-xs text-muted-foreground">Consented sessions and page views · last {range} days</p>
+                <div className="overflow-x-auto"><table className="w-full min-w-[480px] text-sm"><thead><tr className="text-left text-muted-foreground"><th className="py-2">Date</th><th className="py-2 text-right">Views</th><th className="py-2 text-right">Unique sessions</th></tr></thead><tbody>{(websiteAnalytics?.daily ?? []).map(row => <tr key={row.date} className="border-t border-border"><td className="py-2">{row.date}</td><td className="py-2 text-right tabular-nums">{row.views.toLocaleString()}</td><td className="py-2 text-right tabular-nums">{row.uniqueSessions.toLocaleString()}</td></tr>)}</tbody></table></div>
+              </section>
+              <section className="glass rounded-3xl p-5">
+                <h2 className="font-display text-lg font-bold">Download actions</h2>
+                <p className="mb-4 text-xs text-muted-foreground">Click and server-served counts are kept separate.</p>
+                {(websiteAnalytics?.downloads ?? []).length ? <div className="overflow-x-auto"><table className="w-full min-w-[520px] text-sm"><thead><tr className="text-left text-muted-foreground"><th className="py-2">Asset</th><th className="py-2">Version</th><th className="py-2">Action</th><th className="py-2 text-right">Count</th></tr></thead><tbody>{websiteAnalytics!.downloads.map((row, i) => <tr key={i} className="border-t border-border"><td className="py-2">{row.asset}</td><td className="py-2">{row.version || '—'}</td><td className="py-2">{row.type === 'download_click' ? 'Button clicks' : 'Server served'}</td><td className="py-2 text-right tabular-nums">{row.count.toLocaleString()}</td></tr>)}</tbody></table></div> : <p className="py-6 text-center text-sm text-muted-foreground">No downloadable app release is configured for E-Docs.</p>}
+              </section>
             </div>
           )}
 

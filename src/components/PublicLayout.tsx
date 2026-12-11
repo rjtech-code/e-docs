@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Menu, ArrowRight, LogIn, LayoutGrid, Home, Sparkles, ListChecks, Info, LayoutDashboard, FileSearch } from 'lucide-react'
+import { Menu, ArrowRight, LogIn, UserPlus, LayoutGrid, Home, Sparkles, ListChecks, Info, LayoutDashboard, FileSearch } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { tools, categoryLabels, type ToolCategory } from '../data/tools'
 import { LogoMark, Wordmark, AdligareCredit } from './Logo'
@@ -47,7 +47,10 @@ export function PublicNavbar() {
             {user ? (
               <Link to="/settings" className="rounded-xl px-4 py-2.5 text-sm font-semibold text-foreground/80 hover:bg-surface">{user.name.split(' ')[0]}</Link>
             ) : (
-              <Link to="/login" className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-foreground/80 hover:bg-surface"><LogIn size={16} /> Login</Link>
+              <>
+                <Link to="/login" className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-foreground/80 hover:bg-surface"><LogIn size={16} /> Login</Link>
+                <Link to="/signup" className="rounded-xl px-3 py-2.5 text-sm font-semibold text-primary hover:bg-primary-soft">Sign up</Link>
+              </>
             )}
             <Link to="/home" className="btn-primary flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm">
               {user ? 'Open App' : 'Get Started'} <ArrowRight size={16} />
@@ -80,6 +83,7 @@ export function PublicNavbar() {
             ) : (
               <>
                 <Link to="/login" onClick={() => setOpen(false)} className="btn-ghost flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold"><LogIn size={17} /> Login</Link>
+                <Link to="/signup" onClick={() => setOpen(false)} className="btn-ghost flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold"><UserPlus size={17} /> Sign up</Link>
                 <Link to="/home" onClick={() => setOpen(false)} className="btn-primary flex items-center justify-center gap-2 rounded-xl py-3 text-sm">Get Started <ArrowRight size={17} /></Link>
               </>
             )}
@@ -130,6 +134,7 @@ export function PublicFooter() {
           <ul className="mt-3 space-y-2">
             <li><a href="#about" className="text-sm text-muted-foreground hover:text-primary">About</a></li>
             <li><a href="#security" className="text-sm text-muted-foreground hover:text-primary">Privacy & Security</a></li>
+            <li><Link to="/privacy" className="text-sm text-muted-foreground hover:text-primary">Privacy Policy</Link></li>
             <li><a href="#how-it-works" className="text-sm text-muted-foreground hover:text-primary">How It Works</a></li>
             <li><Link to="/translate" className="text-sm text-muted-foreground hover:text-primary">Translate</Link></li>
             {user ? (
@@ -144,7 +149,7 @@ export function PublicFooter() {
         </div>
       </div>
       <div className="border-t border-border">
-        <p className="mx-auto max-w-7xl px-4 py-5 text-center text-xs text-muted-foreground sm:px-6 lg:px-8">© {new Date().getFullYear()} E-Docs · A product of Adligare Tech · {tools.length} free PDF tools</p>
+        <p className="mx-auto max-w-7xl px-4 py-5 text-center text-xs text-muted-foreground sm:px-6 lg:px-8">© {new Date().getFullYear()} E-Docs · A product of Adligare Tech · Developed by <a href="https://dev.vultusgo.in" target="_blank" rel="noopener noreferrer" className="hover:text-primary">RJTechForce</a> · {tools.length} free PDF tools</p>
       </div>
     </footer>
   )

@@ -151,7 +151,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const [drawer, setDrawer] = useState(false)
   const [palette, setPalette] = useState(false)
   const { pathname } = useLocation()
-  const isLanding = pathname === '/'
+  const isLanding = pathname === '/' || pathname === '/privacy'
 
   useEffect(() => {
     const t = tools.find((x) => x.path === pathname)

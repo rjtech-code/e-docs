@@ -35,6 +35,15 @@ export interface HistoryItem {
   downloadUrl: string
 }
 
+export interface WebsiteAnalytics {
+  days: number
+  totalPageViews: number
+  uniqueSessions: number
+  pageBreakdown: { page: string; views: number; uniqueSessions: number }[]
+  daily: { date: string; views: number; uniqueSessions: number }[]
+  downloads: { asset: string; version?: string; type: 'download_click' | 'download_served'; count: number }[]
+}
+
 export interface AdminHistoryItem extends HistoryItem {
   user: { id: string; name: string; email: string } | null
 }
@@ -95,6 +104,7 @@ export const api = {
     return res.blob()
   },
 
+  adminAnalytics: (days: number) => request<WebsiteAnalytics>(`/admin/analytics?days=${days}`),
   adminStats: () =>
     request<{ userCount: number; fileCount: number; totalBytes: number; byTool: { toolId: string; toolName: string; count: number }[] }>('/admin/stats'),
   adminUsers: () => request<{ users: (AuthUser & { fileCount: number })[] }>('/admin/users'),
