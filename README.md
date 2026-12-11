@@ -213,3 +213,12 @@ node scratch-tests/smoke.mjs           # all 27 tools, guest mode
 node scratch-tests/auth-smoke.mjs      # signup/login, per-tool history, dashboard, admin panel
 node scratch-tests/history-coverage.mjs # history-saving for every branch of the trickier tools
 ```
+
+
+## Super Admin and website analytics
+
+The existing `/admin` panel includes a Website Analytics tab with consented page views, unique tab sessions, daily traffic and download-event reporting. The public privacy page is at `/privacy`.
+
+Set `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` of at least 16 characters in the backend deployment environment. The backend bootstraps that address as the super admin. The old sample account `admin@sikshapaper.local` is demoted to a regular user on startup; do not rely on the old `admin123` sample credential.
+
+Analytics collection is opt-in, hashes random tab-session identifiers before storage, excludes the admin route, and uses a 90-day MongoDB TTL index. Ensure the backend can create indexes on startup.
