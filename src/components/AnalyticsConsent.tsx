@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { trackAnalytics } from '../lib/analytics'
 
 export default function AnalyticsConsent() {
-  const [choice, setChoice] = useState(() => localStorage.getItem('edocs_analytics_consent') || 'unset')
+  const [choice, setChoice] = useState(() => { try { return localStorage.getItem('edocs_analytics_consent') || 'unset' } catch { return 'rejected' } })
   if (choice !== 'unset') return null
   const choose = (value: 'granted' | 'rejected') => {
-    localStorage.setItem('edocs_analytics_consent', value)
+    try { localStorage.setItem('edocs_analytics_consent', value) } catch { /* analytics stays disabled if storage is unavailable */ }
     setChoice(value)
     if (value === 'granted') trackAnalytics('page_view', window.location.pathname)
   }
