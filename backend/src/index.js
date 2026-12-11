@@ -65,7 +65,7 @@ app.use('/api', (_req, res, next) => {
 app.use('/api/analytics', analyticsRoutes(analyticsEvents))
 app.use('/api/auth', authRoutes(users))
 app.use('/api/history', historyRoutes(users, history))
-app.use('/api/admin', adminRoutes(users, history))
+app.use('/api/admin', adminRoutes(users, history, analyticsEvents))
 
 // In production, also serve the built frontend so the whole app can run from one process.
 const distDir = path.join(__dirname, '..', '..', 'dist')
