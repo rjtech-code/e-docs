@@ -144,7 +144,7 @@ export function PublicFooter() {
         </div>
       </div>
       <div className="border-t border-border">
-        <p className="mx-auto max-w-7xl px-4 py-5 text-center text-xs text-muted-foreground sm:px-6 lg:px-8">© {new Date().getFullYear()} E-Docs · A product of Adligare Tech · {tools.length} free PDF tools</p>
+        <p className="mx-auto max-w-7xl px-4 py-5 text-center text-xs text-muted-foreground sm:px-6 lg:px-8">© {new Date().getFullYear()} E-Docs · A product of Adligare Tech · Developed by <a href="https://dev.vultusgo.in" target="_blank" rel="noopener noreferrer" className="hover:text-primary">RJTechForce</a> · {tools.length} free PDF tools</p>
       </div>
     </footer>
   )
