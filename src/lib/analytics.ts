@@ -12,8 +12,10 @@ function sessionId(): string {
   }
 }
 
+function analyticsAllowed() { try { return localStorage.getItem('edocs_analytics_consent') === 'granted' } catch { return false } }
+
 export function trackAnalytics(type: 'page_view' | 'download_click' | 'download_served', page: string, asset?: string, version?: string) {
-  if (page.startsWith('/admin') || localStorage.getItem('edocs_analytics_consent') !== 'granted') return
+  if (page.startsWith('/admin') || !analyticsAllowed()) return
   void fetch(`${API_BASE}/api/analytics/track`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
