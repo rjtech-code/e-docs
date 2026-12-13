@@ -3,7 +3,7 @@ import { ObjectId } from 'mongodb'
 import { requireAuth, requireAdmin, publicUser } from '../auth.js'
 import { bucket } from '../db.js'
 
-export default function adminRoutes(users, history, analyticsEvents) {
+export default function adminRoutes(users, history, analyticsEvents, contactQueries) {
   const router = Router()
   const auth = requireAuth(users)
 
@@ -39,6 +39,11 @@ export default function adminRoutes(users, history, analyticsEvents) {
       ]).toArray(),
     ])
     res.json({ days, totalPageViews: totals[0]?.views ?? 0, uniqueSessions: totals[0]?.uniqueSessions ?? 0, pageBreakdown, daily: dailyRows, downloads: downloadRows })
+  })
+
+  router.get('/contact-queries', async (_req, res) => {
+    const rows = await contactQueries.find({ source: 'e-docs' }).sort({ createdAt: -1 }).limit(200).toArray()
+    res.json({ queries: rows.map(q => ({ id: q._id.toString(), name: q.name || '', email: q.email || '', subject: q.subject || '', message: q.message || '', status: q.status || 'new', createdAt: q.createdAt || null })) })
   })
 
   router.get('/stats', async (_req, res) => {
