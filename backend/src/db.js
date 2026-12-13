@@ -9,6 +9,7 @@ export const db = client.db() // uses the database named in the URI (sikshapaper
 export const users = db.collection('users')
 export const history = db.collection('history')
 export const analyticsEvents = db.collection('analyticsEvents')
+export const contactQueries = db.collection('contactQueries')
 /** GridFS bucket — every saved PDF/DOCX/... file's actual bytes live here, in MongoDB itself. */
 export const bucket = new GridFSBucket(db, { bucketName: 'files' })
 
@@ -39,6 +40,7 @@ export async function connectDB({ retries = Infinity, delayMs = 5000 } = {}) {
   await history.createIndex({ userId: 1, toolId: 1 })
   await analyticsEvents.createIndex({ createdAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 90 })
   await analyticsEvents.createIndex({ type: 1, page: 1, createdAt: -1 })
+  await contactQueries.createIndex({ source: 1, createdAt: -1 })
 
   console.log(`Connected to MongoDB at ${uri}`)
 
