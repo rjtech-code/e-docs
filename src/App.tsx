@@ -1,3 +1,4 @@
+import Contact from './pages/Contact'
 import { Suspense, lazy, useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { Routes, Route, Navigate } from 'react-router-dom'
@@ -147,6 +148,7 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/privacy" element={<Privacy />} />
+            <Route path="/contact" element={<Contact />} />
             <Route path="/home" element={<AppHome />} />
             <Route path="/dashboard" element={<Navigate to="/home" replace />} />
             <Route
