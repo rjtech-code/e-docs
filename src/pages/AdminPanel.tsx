@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { ShieldCheck, Users, FileStack, HardDrive, Trash2, Download, Eye, ShieldOff, Shield, UserPlus, CalendarCheck, LayoutDashboard, FolderOpen, Info, Search } from 'lucide-react'
+import { ShieldCheck, Users, FileStack, HardDrive, Trash2, Download, Eye, ShieldOff, Shield, UserPlus, CalendarCheck, LayoutDashboard, FolderOpen, Info, Search, Mail } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { api, type AdminHistoryItem, type AuthUser, type WebsiteAnalytics } from '../lib/api'
 import { downloadBlob, formatBytes } from '../lib/pdfCore'
@@ -8,7 +8,7 @@ import { getToolById } from '../data/tools'
 import { timeAgo, dayKey, perDay } from '../lib/ui'
 import BarChart from '../components/BarChart'
 
-type Tab = 'overview' | 'users' | 'files' | 'analytics'
+type Tab = 'overview' | 'users' | 'files' | 'analytics' | 'contact'
 type Range = 7 | 30
 
 const HISTORY_LIMIT = 500 // the /admin/history endpoint returns at most this many (newest first)
@@ -31,6 +31,7 @@ export default function AdminPanel() {
   const [stats, setStats] = useState<{ userCount: number; fileCount: number; totalBytes: number; byTool: { toolId: string; toolName: string; count: number }[] } | null>(null)
   const [users, setUsers] = useState<(AuthUser & { fileCount: number })[]>([])
   const [files, setFiles] = useState<AdminHistoryItem[]>([])
+  const [queries, setQueries] = useState<{ id: string; name: string; email: string; subject: string; message: string; status: string; createdAt: string | null }[]>([])
   const [websiteAnalytics, setWebsiteAnalytics] = useState<WebsiteAnalytics | null>(null)
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -38,11 +39,12 @@ export default function AdminPanel() {
 
   const loadAll = () => {
     setLoading(true)
-    Promise.all([api.adminStats(), api.adminUsers(), api.adminHistory()])
-      .then(([s, u, f]) => {
+    Promise.all([api.adminStats(), api.adminUsers(), api.adminHistory(), api.adminContactQueries()])
+      .then(([s, u, f, q]) => {
         setStats(s)
         setUsers(u.users)
         setFiles(f.items)
+        setQueries(q.queries)
       })
       .finally(() => setLoading(false))
   }
@@ -124,6 +126,7 @@ export default function AdminPanel() {
     ['users', `Users${users.length ? ` (${users.length})` : ''}`, Users],
     ['files', `All Files${files.length ? ` (${files.length}${truncated ? '+' : ''})` : ''}`, FolderOpen],
     ['analytics', 'Website Analytics', LayoutDashboard],
+    ['contact', `Contact Queries${queries.length ? ` (${queries.length})` : ''}`, Mail],
   ]
 
   return (
@@ -343,6 +346,22 @@ export default function AdminPanel() {
                 {filteredUsers.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">No users match “{userQuery}”.</p>}
               </div>
             </div>
+          )}
+
+          {tab === 'contact' && (
+            queries.length === 0 ? (
+              <p className="rounded-3xl border border-dashed border-border bg-white py-16 text-center text-muted-foreground">No contact enquiries yet.</p>
+            ) : (
+              <div className="space-y-3">
+                {queries.map((q) => (
+                  <article key={q.id} className="glass rounded-2xl p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">{q.subject || 'General enquiry'}</h2><span className="text-xs text-muted-foreground">{q.status} · {q.createdAt ? new Date(q.createdAt).toLocaleString() : 'Date unavailable'}</span></div>
+                    <p className="mt-1 text-sm text-muted-foreground">{q.name} · <a className="text-primary underline" href={`mailto:${q.email}`}>{q.email}</a></p>
+                    <p className="mt-3 whitespace-pre-wrap text-sm">{q.message}</p>
+                  </article>
+                ))}
+              </div>
+            )
           )}
 
           {tab === 'files' && (
