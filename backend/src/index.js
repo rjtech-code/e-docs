@@ -3,11 +3,12 @@ import express from 'express'
 import path from 'node:path'
 import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { users, history, analyticsEvents, connectDB } from './db.js'
+import { users, history, analyticsEvents, contactQueries, connectDB } from './db.js'
 import authRoutes from './routes/auth.js'
 import historyRoutes from './routes/history.js'
 import adminRoutes from './routes/admin.js'
 import analyticsRoutes from './routes/analytics.js'
+import contactRoutes from './routes/contact.js'
 import translateRoutes from './routes/translate.js'
 import convertRoutes from './routes/convert.js'
 import webpageToPdfRoutes from './routes/webpageToPdf.js'
@@ -62,10 +63,11 @@ app.use('/api', (_req, res, next) => {
   next()
 })
 
+app.use('/api/contact', contactRoutes(contactQueries))
 app.use('/api/analytics', analyticsRoutes(analyticsEvents))
 app.use('/api/auth', authRoutes(users))
 app.use('/api/history', historyRoutes(users, history))
-app.use('/api/admin', adminRoutes(users, history, analyticsEvents))
+app.use('/api/admin', adminRoutes(users, history, analyticsEvents, contactQueries))
 
 // In production, also serve the built frontend so the whole app can run from one process.
 const distDir = path.join(__dirname, '..', '..', 'dist')
