@@ -10,6 +10,7 @@ const LINKS = [
   { href: '#top', label: 'Home', icon: Home },
   { href: '#tools', label: 'Tools', icon: LayoutGrid },
   { href: '/pdf-smart-search', label: 'Smart PDF Search', icon: FileSearch },
+  { href: '/contact', label: 'Contact', icon: Info },
   { href: '#features', label: 'Features', icon: Sparkles },
   { href: '#how-it-works', label: 'How It Works', icon: ListChecks },
   { href: '#about', label: 'About', icon: Info },
@@ -135,6 +136,7 @@ export function PublicFooter() {
             <li><a href="#about" className="text-sm text-muted-foreground hover:text-primary">About</a></li>
             <li><a href="#security" className="text-sm text-muted-foreground hover:text-primary">Privacy & Security</a></li>
             <li><Link to="/privacy" className="text-sm text-muted-foreground hover:text-primary">Privacy Policy</Link></li>
+            <li><Link to="/contact" className="text-sm text-muted-foreground hover:text-primary">Contact Support</Link></li>
             <li><a href="#how-it-works" className="text-sm text-muted-foreground hover:text-primary">How It Works</a></li>
             <li><Link to="/translate" className="text-sm text-muted-foreground hover:text-primary">Translate</Link></li>
             {user ? (
