@@ -105,6 +105,8 @@ export const api = {
   },
 
   adminAnalytics: (days: number) => request<WebsiteAnalytics>(`/admin/analytics?days=${days}`),
+  adminContactQueries: () => request<{ queries: { id: string; name: string; email: string; subject: string; message: string; status: string; createdAt: string | null }[] }>('/admin/contact-queries'),
+  submitContact: (payload: { name: string; email: string; subject: string; message: string }) => request<{ ok: boolean; id: string }>('/contact', { method: 'POST', body: JSON.stringify(payload) }),
   adminStats: () =>
     request<{ userCount: number; fileCount: number; totalBytes: number; byTool: { toolId: string; toolName: string; count: number }[] }>('/admin/stats'),
   adminUsers: () => request<{ users: (AuthUser & { fileCount: number })[] }>('/admin/users'),
